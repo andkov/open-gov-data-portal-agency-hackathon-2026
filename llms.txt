@@ -1,0 +1,36 @@
+# Open Gov Data Portal — Government of Alberta AI Hackathon 2026
+
+A government-accountability platform that combines a **Next.js 16 web application** and a **Claude Desktop MCP server** to query 3.75 million+ federal open-data records — contracts, grants, T3010 charity filings, sanctions, and regulatory actions — answering ten public-interest challenges about who gets public money and whether the spending matches stated policy.
+
+## Stack
+
+- **Web**: Next.js 16 (App Router, RSC, force-dynamic on DB-backed pages), TypeScript, Recharts, Tailwind
+- **Database**: Azure PostgreSQL 16 + pgvector, 38 materialized views
+- **AI**: Azure OpenAI GPT-4.1 (NL→SQL, translation), `text-embedding-3-small` (entity matching)
+- **MCP server**: `src/index.ts` — 22 tools + 10 prompt templates for Claude Desktop
+- **Tests**: Playwright audit suite; Node built-in test runner for unit tests
+- **CI**: CodeQL, Dependabot, secret scanning on every PR; protected `main` branch
+
+## Key Directories
+
+- `app/` — Next.js routes (challenge pages 1–10, /ask, /api/*, /entity/[name])
+- `components/` — shared UI (AutoTranslate, charts, SiteHeader)
+- `lib/` — shared logic (db.ts, ask-stream.ts, i18n.ts)
+- `scripts/` — ETL + materialized-view setup
+- `src/` — MCP server source
+
+## Invariants
+
+- Materialized views (`mv_*`) are the single source of truth for all page metrics.
+- BN joins always use `substr(bn, 1, 9)` — column names are inconsistent across tables.
+- All user-visible strings pass through AutoTranslate for EN/FR bilingual support.
+- No credentials committed — all secrets in `.env.local`.
+
+## Contributor Guide
+
+See `guides/contributor-onboarding.md` for a full orientation aimed at contributors familiar with R-based reproducible-research pipelines (Ferry/Ellis pattern, `flow.R`, Quarto reports, AI persona system).
+
+## Copilot Instructions
+
+`.github/copilot-instructions.md` contains standing project context for GitHub Copilot.
+`llms.txt` serves the same role in Positron / other LLM-aware editors.
